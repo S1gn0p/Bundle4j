@@ -1,0 +1,38 @@
+name: Build for Arch Wayland (Niri)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-arch-wayland:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+
+    steps:
+    # 1. 安装 Rust、Git、基础编译工具
+    # 2. 安装 Wayland 和 Niri 常用依赖库（如果你的 GUI 库依赖它们，没装会编译报错）
+    - name: Install Rust, Wayland, and Dependencies
+      run: |
+        pacman -Syu --noconfirm
+        pacman -S --noconfirm base-devel rust git \
+          wayland wayland-protocols libxkbcommon \
+          mesa libglvnd fontconfig freetype2
+
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Mark repo as safe
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+    # 3. 开始编译
+    - name: Build with Cargo
+      run: cargo build --release
+
+    # 4. 上传编译好的程序
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: rust-app-arch-niri
+        path: target/release/Bundle4j4ArchLinux
