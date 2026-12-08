@@ -31,4 +31,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: rust-app-arch-niri
-        path: target/release/Bundle4j4ArchLinux
+        path: target/release/
